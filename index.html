@@ -139,15 +139,46 @@ if(q.includes('datum'))return 'Heute ist '+new Date().toLocaleDateString('de-DE'
 return 'Ich bin momentan im Demo-Modus. Eine echte KI-Verbindung wird später hinzugefügt.';
 }
 
-function send(){
-let input=document.getElementById('input');
-let text=input.value.trim();
-if(!text)return;
-input.value='';
-add(text,'user');
-setTimeout(()=>add(reply(text),'ai'),400);
-}
+async function send() {
+  let input = document.getElementById('input');
+  let text = input.value.trim();
 
+  if (!text) return;
+
+  input.value = '';
+  add(text, 'user');
+
+  try {
+    let response = await fetch(
+      'https://nexus-ai-worker.kn29hc4tw6.workers.dev',
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          messages: [
+            {
+              role: 'user',
+              content: text
+            }
+          ]
+        })
+      }
+    );
+
+    let data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'KI-Fehler');
+    }
+
+    add(data.reply || 'Keine Antwort erhalten.', 'ai');
+
+  } catch (error) {
+    add('Verbindung zur KI fehlgeschlagen: ' + error.message, 'ai');
+  }
+}
 document.getElementById('input').addEventListener('keydown',e=>{
 if(e.key==='Enter')send();
 });
