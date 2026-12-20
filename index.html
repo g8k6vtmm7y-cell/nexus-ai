@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXUS AI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08090d;color:white;font-family:Arial,sans-serif}
+header{padding:22px;border-bottom:1px solid #39202a;display:flex;justify-content:space-between}
+.logo{color:#ff304f;font-size:28px;font-weight:900;letter-spacing:3px}
+.online{color:#55e69a;font-size:12px}
+nav{display:flex;justify-content:space-around;background:#14141c;padding:15px}
+button{cursor:pointer}
+nav button{background:none;border:0;color:#aaa;font-weight:bold}
+nav button.active{color:#ff304f}
+main{max-width:650px;margin:auto;padding:20px}
+h1{font-size:32px}
+.muted{color:#999;font-size:13px}
+.card{background:#171720;border:1px solid #39202a;border-radius:16px;padding:18px;margin:15px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.number{font-size:25px;font-weight:bold;margin-top:8px}
+.action{width:100%;padding:14px;margin:6px 0;background:#35121e;color:#ff5269;border:1px solid #ff304f;border-radius:10px;font-weight:bold}
+.hidden{display:none!important}
+#messages{height:45vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.message{padding:13px;border-radius:13px;max-width:90%;line-height:1.5;overflow-wrap:anywhere}
+.ai{background:#24232d;align-self:flex-start}
+.user{background:#451522;align-self:flex-end}
+.sender{display:block;color:#ff5269;font-size:10px;font-weight:bold;margin-bottom:5px}
+.inputrow{display:flex;gap:8px}
+input{flex:1;min-width:0;padding:13px;background:#24232d;color:white;border:1px solid #49303a;border-radius:10px}
+footer{text-align:center;color:#777;padding:25px;font-size:11px}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">NEXUS.</div>
+<div class="online">● ONLINE</div>
+</header>
+
+<nav>
+<button class="active" onclick="page('home',this)">HOME</button>
+<button onclick="page('chat',this)">AI CHAT</button>
+<button onclick="page('voice',this)">VOICE</button>
+<button onclick="page('settings',this)">SETTINGS</button>
+</nav>
+
+<main>
+<section id="home">
+<p class="muted">WELCOME TO YOUR CONTROL CENTER</p>
+<h1>Dashboard.</h1>
+<p class="muted">Your personal assistant.</p>
+<div class="stats">
+<div class="card">
+<div style="color:#ff405a">SYSTEM STATUS</div>
+<div class="number">ONLINE</div>
+</div>
+<div class="card">
+<div style="color:#ff405a">MESSAGES</div>
+<div class="number" id="count">0</div>
+</div>
+</div>
+<div class="card">
+<h3>Quick Access</h3>
+<button class="action" onclick="page('chat')">OPEN AI CHAT</button>
+<button class="action" onclick="page('voice')">VOICE ASSISTANT</button>
+</div>
+</section>
+
+<section id="chat" class="hidden">
+<h1>NEXUS AI.</h1>
+<div class="card" id="messages">
+<div class="message ai">
+<span class="sender">NEXUS AI</span>
+Hallo! Ich bin NEXUS. Wie kann ich dir helfen?
+</div>
+</div>
+<div class="inputrow">
+<input id="input" placeholder="Schreibe eine Nachricht...">
+<button class="action" style="width:auto" onclick="send()">SEND</button>
+</div>
+<p class="muted">NEXUS FREE EDITION</p>
+</section>
+
+<section id="voice" class="hidden">
+<h1>Voice Assistant.</h1>
+<div class="card" style="text-align:center">
+<div style="font-size:60px">🎙️</div>
+<p id="status">Bereit zum Sprechen</p>
+<button class="action" onclick="listen()">START LISTENING</button>
+<button class="action" onclick="speak('Hallo! Ich bin NEXUS.')">TEST VOICE</button>
+</div>
+</section>
+
+<section id="settings" class="hidden">
+<h1>Settings.</h1>
+<div class="card">
+<h3>NEXUS AI</h3>
+<p class="muted">Version 1.0</p>
+<button class="action" onclick="clearChat()">CLEAR CHAT</button>
+</div>
+</section>
+</main>
+
+<footer>NEXUS AI • PERSONAL CONTROL CENTER</footer>
+
+<script>
+let count=0;
+
+function page(id,button){
+document.querySelectorAll('main section').forEach(s=>s.classList.add('hidden'));
+document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+if(button)button.classList.add('active');
+}
+
+function add(text,type){
+let div=document.createElement('div');
+div.className='message '+type;
+let name=document.createElement('span');
+name.className='sender';
+name.textContent=type==='user'?'YOU':'NEXUS AI';
+div.append(name,document.createElement('br'),document.createTextNode(text));
+document.getElementById('messages').appendChild(div);
+document.getElementById('messages').scrollTop=999999;
+count++;
+document.getElementById('count').textContent=count;
+}
+
+function reply(text){
+let q=text.toLowerCase();
+if(q.includes('hallo')||q.includes('hi'))return 'Hallo! Schön, dass du da bist!';
+if(q.includes('name'))return 'Ich bin NEXUS, dein persönlicher Assistent.';
+if(q.includes('hilfe'))return 'Natürlich! Was möchtest du wissen?';
+if(q.includes('witz'))return 'Warum können Geister nicht lügen? Weil man durch sie hindurchsieht!';
+if(q.includes('uhrzeit'))return 'Es ist '+new Date().toLocaleTimeString('de-DE');
+if(q.includes('datum'))return 'Heute ist '+new Date().toLocaleDateString('de-DE');
+return 'Ich bin momentan im Demo-Modus. Eine echte KI-Verbindung wird später hinzugefügt.';
+}
+
+function send(){
+let input=document.getElementById('input');
+let text=input.value.trim();
+if(!text)return;
+input.value='';
+add(text,'user');
+setTimeout(()=>add(reply(text),'ai'),400);
+}
+
+document.getElementById('input').addEventListener('keydown',e=>{
+if(e.key==='Enter')send();
+});
+
+function speak(text){
+if(!window.speechSynthesis)return;
+let utterance=new SpeechSynthesisUtterance(text);
+utterance.lang='de-DE';
+speechSynthesis.cancel();
+speechSynthesis.speak(utterance);
+}
+
+function listen(){
+let R=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!R){
+document.getElementById('status').textContent='Nutze das Mikrofon deiner iPhone-Tastatur.';
+return;
+}
+let recognition=new R();
+recognition.lang='de-DE';
+recognition.onstart=()=>document.getElementById('status').textContent='Ich höre zu...';
+recognition.onresult=e=>{
+page('chat');
+document.getElementById('input').value=e.results[0][0].transcript;
+send();
+};
+recognition.onerror=()=>document.getElementById('status').textContent='Mikrofon nicht verfügbar.';
+recognition.start();
+}
+
+function clearChat(){
+document.getElementById('messages').innerHTML='';
+count=0;
+document.getElementById('count').textContent=0;
+add('Chat zurückgesetzt. Wie kann ich helfen?','ai');
+}
+</script>
+</body>
+</html>
